@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollstone — Küp Bulmaca</title>
+<meta name="description" content="Rollstone: 1000 bulmaca, 8 dünya. Ücretsiz indir.">
+<meta property="og:title" content="Rollstone — Küp Bulmaca">
+<meta property="og:description" content="Yuvarlan, düşme, hedefe dik in. 1000 bulmaca · 8 dünya.">
+<meta property="og:image" content="https://emrerdo-gh.github.io/rollstone/icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 80% at 50% 0%, #12406a 0%, #0a1f36 55%, #061424 100%);
+    color: #eef6fb; padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 380px; text-align: center; padding: 32px 24px 28px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(160,220,240,0.18); border-radius: 24px;
+  }
+  img.icon { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+  h1 { margin: 18px 0 6px; font-size: 26px; letter-spacing: 0.5px; }
+  p.tag { margin: 0 0 24px; color: #a9c6d8; font-size: 15px; line-height: 1.45; }
+  .status { min-height: 20px; margin: 0 0 14px; color: #7fe3d6; font-size: 14px; }
+  a.btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    height: 56px; margin: 0 0 12px; border-radius: 16px; text-decoration: none;
+    font-weight: 700; font-size: 16px;
+  }
+  a.primary { background: #3fd1c4; color: #052a33; }
+  a.secondary { background: transparent; color: #eef6fb; border: 1.5px solid rgba(160,220,240,0.35); }
+  a.btn svg { width: 20px; height: 20px; flex: none; }
+  .hint { margin: 14px 0 0; color: #8aa9bc; font-size: 13px; line-height: 1.45; display: none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="icon" src="icon.png" alt="Rollstone">
+  <h1>Rollstone</h1>
+  <p class="tag" id="tag">Yuvarlan, düşme, hedefe dik in.<br>1000 bulmaca · 8 dünya · Ücretsiz</p>
+  <p class="status" id="status"></p>
+  <div id="buttons"></div>
+  <p class="hint" id="hint"></p>
+</main>
+<script>
+(function () {
+  var PKG = "com.asosyal.rollstone";
+  var PLAY_WEB = "https://play.google.com/store/apps/details?id=" + PKG +
+                 "&referrer=utm_source%3Dinstagram%26utm_medium%3Dsocial%26utm_content%3Dlink_in_bio";
+  // Play Store uygulamasını doğrudan açar. Uygulama içi tarayıcılar (Instagram, TikTok)
+  // https://play.google.com linkini Play'e aktarmaz, intent:// adresini aktarır.
+  var PLAY_INTENT = "intent://details?id=" + PKG +
+                    "&referrer=utm_source%3Dinstagram%26utm_medium%3Dsocial%26utm_content%3Dlink_in_bio" +
+                    "#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" +
+                    encodeURIComponent(PLAY_WEB) + ";end";
+  var APP_STORE = "https://apps.apple.com/tr/app/id6787241757";
+
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  // iPadOS 13+ kendini Mac olarak tanıtır; dokunmatik Mac yoktur.
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance/i.test(ua);
+  var tr = /^tr/i.test(navigator.language || "tr");
+
+  var T = tr ? {
+    play: "Google Play'den indir", ios: "App Store'dan indir",
+    opening: "Mağaza açılıyor…",
+    hint: "Mağaza açılmadıysa sağ üstteki ⋮ menüsünden \u201cTarayıcıda aç\u201d seçeneğine dokun.",
+    hintIOS: "Mağaza açılmadıysa sağ üstteki ••• menüsünden \u201cTarayıcıda aç\u201d seçeneğine dokun."
+  } : {
+    play: "Get it on Google Play", ios: "Download on the App Store",
+    opening: "Opening the store…",
+    hint: "If the store didn't open, tap \u22EE at the top right and choose \u201cOpen in browser\u201d.",
+    hintIOS: "If the store didn't open, tap ••• at the top right and choose \u201cOpen in browser\u201d."
+  };
+  if (!tr) document.getElementById("tag").innerHTML =
+    "Roll, don't fall, land standing on the goal.<br>1000 puzzles · 8 worlds · Free";
+  document.documentElement.lang = tr ? "tr" : "en";
+
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L5.5 2.64A1 1 0 0 0 4 3.5z"/></svg>';
+  var ICON_APPLE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>';
+
+  function btn(href, label, icon, cls) {
+    return '<a class="btn ' + cls + '" href="' + href + '" rel="noopener">' + icon + label + '</a>';
+  }
+
+  var box = document.getElementById("buttons");
+  var playHref = isAndroid ? PLAY_INTENT : PLAY_WEB;
+  if (isIOS) {
+    box.innerHTML = btn(APP_STORE, T.ios, ICON_APPLE, "primary") + btn(PLAY_WEB, T.play, ICON_PLAY, "secondary");
+  } else {
+    box.innerHTML = btn(playHref, T.play, ICON_PLAY, "primary") +
+                    btn(APP_STORE, T.ios, ICON_APPLE, "secondary");
+  }
+
+  // Telefon tanındıysa doğrudan mağazaya git; butonlar her durumda yedek olarak kalır.
+  var target = isAndroid ? PLAY_INTENT : (isIOS ? APP_STORE : null);
+  if (target) {
+    document.getElementById("status").textContent = T.opening;
+    setTimeout(function () { window.location.href = target; }, 60);
+    setTimeout(function () {
+      document.getElementById("status").textContent = "";
+      if (inApp) {
+        var h = document.getElementById("hint");
+        h.textContent = isIOS ? T.hintIOS : T.hint;
+        h.style.display = "block";
+      }
+    }, 2500);
+  }
+})();
+</script>
+</body>
+</html>
